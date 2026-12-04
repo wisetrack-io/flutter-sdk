@@ -4,6 +4,12 @@
 
 ## 🎯 Version 3.x
 
+**3.2.0** — _Sandbox and Production Isolation_
+
+- Updated the WiseTrack SDKs to separate Sandbox and Production tracking data on Android (`3.2.0`), iOS (`3.0.0`), and Web (`2.5.0`). Select the environment with `WTInitialConfig.userEnvironment`.
+- **iOS breaking change.** The plugin now loads [`WiseTrackLib`](https://github.com/wisetrack-io/ios-sdk-spm) through Swift Package Manager. Use Flutter 3.44 or later with SwiftPM enabled, a Swift 6 toolchain, and an iOS deployment target of at least 15.0. Remove any direct `WiseTrackLib` CocoaPods dependency from the app before rebuilding.
+- **Web.** If the app supplies its own WiseTrack JavaScript bundle, update it to `2.5.0` to pick up environment isolation.
+
 **3.1.0** — _Diagnostics and Platform Updates_
 
 - 🤖 Diagnostics support for AI-assisted integration

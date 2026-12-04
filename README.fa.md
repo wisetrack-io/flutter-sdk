@@ -24,6 +24,7 @@
 - [استفاده پیشرفته](#استفاده-پیشرفته)
   - [سفارشی سازی رفتار SDK](#سفارشی-سازی-رفتار-sdk)
   - [اتصال به WebView](#اتصال-به-webview)
+- [عیب‌یابی با ایجنت‌های کدنویسی هوش مصنوعی](#عیبیابی-با-ایجنتهای-کدنویسی-هوش-مصنوعی)
 - [پروژه نمونه](#پروژه-نمونه)
 - [تغییرات مهم](#تغییرات-مهم)
 - [عیب یابی](#عیب-یابی)
@@ -46,7 +47,7 @@
 
 - فلاتر 3.22.0 یا بالاتر
 - دارت 3.4.0 یا بالاتر
-- iOS 13.0 یا بالاتر
+- برای بیلد iOS، از iOS 15.0 یا بالاتر، ابزارهای Swift 6 و فلاتر 3.44 یا بالاتر با Swift Package Manager فعال استفاده کنید. پلاگین `WiseTrackLib` را از طریق SwiftPM دریافت می‌کند. هنگام ارتقا، هر وابستگی مستقیم CocoaPods به `WiseTrackLib` را حذف کنید.
 - پشتیبانی از Android embedding v2
 - اندروید API 21 (لالی‌پاپ) یا بالاتر
 - JDK 17 برای بیلد اندروید (Android Gradle Plugin 8 به بالا، از جمله built-in Kotlin در AGP 9)
@@ -60,7 +61,7 @@
 
    ```yaml
    dependencies:
-     wisetrack: ^3.0.0 # با آخرین نسخه جایگزین کنید
+     wisetrack: ^3.1.0 # با آخرین نسخه جایگزین کنید
    ```
 
 2. **نصب بسته**:
@@ -85,7 +86,7 @@
      ```
 
      از همان نسخه‌ای استفاده کنید که پلاگین با آن ساخته شده (`WisetrackPlugin.jsSdkVersion`، مثلاً
-     `2.3.0`). اگر اسکریپت را با `async` یا `defer` لود می‌کنید، attribute
+     `2.4.0`). اگر اسکریپت را با `async` یا `defer` لود می‌کنید، attribute
      `data-wisetrack-sdk` را نگه دارید تا پلاگین آن را پیدا کند.
    - **Content Security Policy**: در حالت پیش‌فرض این دامنه‌ها را به `script-src` اضافه کنید:
      `https://cdn.jsdelivr.net https://unpkg.com`.
@@ -99,14 +100,13 @@
    ```
 
 5. **پیکربندی اندروید**:
-   اطمینان حاصل کنید که فایل `android/app/build.gradle` شما تنظیمات زیر را دارد:
+   مقادیر قالب Flutter را نگه دارید (`compileSdk = flutter.compileSdkVersion`)؛ پلاگین با
+   `compileSdk 36` و JVM target 17 کامپایل می‌شود و `minSdk` باید ۲۱ یا بیشتر باشد:
 
    ```gradle
    android {
-       compileSdkVersion 33
        defaultConfig {
            minSdkVersion 21
-           targetSdkVersion 33
        }
    }
    ```
@@ -167,9 +167,9 @@
    - **ردیابی ارجاع (Referrer Tracking)**: امکان ردیابی ارجاع برای Google Play و کافه‌بازار از طریق `WTInitialConfig` با `referrerEnabled: true`.
 
      ```gradle
-     implementation 'io.wisetrack.sdk:referrer:2.0.0' // با آخرین نسخه جایگزین کنید
+     implementation 'io.wisetrack.sdk:referrer:2.1.0' // با آخرین نسخه جایگزین کنید
      implementation 'com.android.installreferrer:installreferrer:2.2' // ارجاع Google Play
-     implementation 'com.github.cafebazaar:referrersdk:1.0.2' // ارجاع کافه‌بازار
+     implementation 'com.github.cafebazaar:ReferrerSDK:1.1.1' // ارجاع کافه‌بازار (نیاز به maven { url 'https://jitpack.io' })
      ```
 
    - **شناسه نصب فایربیس (FID)**: امکان بازیابی شناسه نصب فایربیس برای شناسایی دستگاه را فراهم می‌کند.
@@ -269,6 +269,7 @@ final store = switch (appFlavor) {
 ### مثال
 
 ```dart
+import 'package:flutter/foundation.dart'; // kIsWeb
 import 'package:flutter/material.dart';
 import 'package:wisetrack/wisetrack.dart';
 
@@ -459,7 +460,10 @@ print('Deferred Deep Link: ${deferredDeeplink ?? "ندارد"}');
 
 #### گوش دادن به رویدادهای Deep Link
 
-می‌توانید یک listener برای دریافت رویدادهای Deep Link در لحظه تنظیم کنید:
+می‌توانید یک listener برای دریافت رویدادهای Deep Link در لحظه تنظیم کنید. فقط لینک‌های WiseTrack (با
+پارامتر `wt_click_id`) و Deferred Deep Link ها به آن می‌رسند؛ بقیه‌ی لینک‌ها را با handler خودتان
+مسیریابی کنید. در اندروید پلاگین لینک‌هایی را که اپ را باز می‌کنند یا وقتی اپ باز است می‌رسند هم
+مدیریت می‌کند (از 3.1.0؛ تغییری در `MainActivity` لازم نیست):
 
 ```dart
 WiseTrack.instance.onDeeplinkReceived((String url, bool isDeferred) {
@@ -478,28 +482,28 @@ WiseTrack.instance.onDeeplinkReceived((String url, bool isDeferred) {
 رویدادهای سفارشی یا درآمدی را ثبت کنید:
 
 ```dart
-// default event => تنظیم توکن FCM (اندروید)
-await WiseTrack.instance.trackEvent(WTEvent(
-  name: 'رویداد پیشفرض',
+// ثبت یک رویداد پیش‌فرض
+await WiseTrack.instance.trackEvent(WTEvent.defaultEvent(
+  name: 'custom_event',
   params: {
-    'key-str': 'مقدار',
-    'key-num': 1.1,
-    'key-bool': true,
+    'key-str': WTParam.string('value1'),
+    'key-num': WTParam.number(1.1),
+    'key-bool': WTParam.boolean(true),
   },
 ));
 
-// revenue event =>  ثبت یک رویداد درآمدی
-await WiseTrack.instance.trackEvent(WTEvent.revenue(
-  name: 'خرید',
-  currency: 'USD',
+// ثبت یک رویداد درآمدی
+await WiseTrack.instance.trackEvent(WTEvent.revenueEvent(
+  name: 'purchase',
+  currency: RevenueCurrency.USD,
   amount: 9.99,
   params: {
-    'item': 'اشتراک پرمیوم',
+    'item': WTParam.string('premium_subscription'),
   },
 ));
 ```
 
-**نکته:** کلید ها و مقادیر در پارامتر های رویداد ها میتوانند حداکثر ۵۰ کاراکتر طول داشته باشند
+**نکته:** نام رویداد و کلید پارامترها حداکثر ۵۰ کاراکتر و مقدار رشته‌ای پارامترها حداکثر ۱۰۰ کاراکتر است.
 
 ### تنظیم سطوح لاگ
 
@@ -543,7 +547,7 @@ print('Ad ID: ${adId ?? "در دسترس نیست"}');
 
 **پارامترهای خاص اندروید (WTAndroidConfig):**
 
-- `store`: فروشگاه برنامه اندروید (مانند `.googleplay`, `.cafebazaar`, `.other`, ...).
+- `store`: فروشگاه برنامه اندروید (`WTAndroidStore.playstore`، `.cafebazaar`، `.myket`، `.other` یا `.custom('name')`).
 - `oaidEnabled`: نشان‌دهنده فعال بودن شناسه تبلیغاتی باز (OAID).
 
 **پارامترهای خاص iOS (WTIOSConfig):**
@@ -727,11 +731,36 @@ InAppWebView(
 - `wt_event.js`: تعریف ساختار `WTEvent` برای ثبت رویدادها
 - `test.html`: صفحه‌ی آزمایشی برای تست دستی متدهای SDK (با رابط کاربری یا کنسول مرورگر)
 
+## عیب‌یابی با ایجنت‌های کدنویسی هوش مصنوعی
+
+وقتی یک ایجنت کدنویسی هوش مصنوعی (Claude Code، Codex، Cursor و ...) SDK را اضافه یا عیب‌یابی می‌کند،
+`agentDiagnostics: true` را همراه با `userEnvironment: WTUserEnvironment.sandbox` تنظیم کنید:
+
+```dart
+final config = WTInitialConfig(
+  appToken: 'your-app-token',
+  clientSecret: 'your-client-secret',
+  userEnvironment: WTUserEnvironment.sandbox,
+  agentDiagnostics: true, // قبل از انتشار حذف کنید
+);
+```
+
+SDK بومی هر پلتفرم برای هر مرحله یک خط `[WT-AGENT] {json}` چاپ می‌کند (init، پاسخ هر `/config` و
+`/auth` با `error_code` و `error_details` سرور، درخواست‌های صف‌شده و رویدادهای ردشده)، مستقل از سطح
+لاگ: اندروید در Logcat (تگ `WiseTrack-Agent`)، iOS در کنسول Flutter و وب در کنسول مرورگر. این خط‌ها
+هیچ‌وقت client secret، توکن‌ها، شناسه‌های دستگاه یا مقدار پارامترها را ندارند. در Production فقط یک خط
+`diagnostics_disabled` چاپ می‌شود.
+
 ## پروژه نمونه
 
 یک پروژه نمونه که ادغام پلاگین فلاتر WiseTrack را نشان می‌دهد، در [مخزن گیت‌هاب](https://github.com/wisetrack-io/flutter-sdk/tree/main/example) در دسترس است. مخزن را کلون کرده و دستورالعمل‌های راه‌اندازی را دنبال کنید تا پلاگین را در عمل ببینید.
 
 ## تغییرات مهم
+
+### نسخه 3.1.0
+
+- iOS از `WiseTrackLib` 2.6.0 و وب از Web SDK 2.4.0 استفاده می‌کند. تغییری در کد لازم نیست.
+- اندروید: لینک‌هایی که اپ را باز می‌کنند یا وقتی اپ باز است می‌رسند، بدون کد اضافه به WiseTrack می‌رسند.
 
 ### نسخه 3.0.0
 

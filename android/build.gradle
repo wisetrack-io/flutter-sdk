@@ -64,7 +64,7 @@ android {
         // app (android/app/build.gradle) without a version. `api`, not `implementation`: core must be
         // on the app's compile classpath too, or its version constraint for core-tools does not
         // apply there and a versionless core-tools fails to resolve.
-        api "io.wisetrack.sdk:core:3.1.0"
+        api "io.wisetrack.sdk:core:3.2.0"
 
         // required dependency for wisetrack
         implementation 'androidx.lifecycle:lifecycle-process:2.6.1'

@@ -46,7 +46,7 @@ The **WiseTrack** Flutter plugin offers a cross-platform solution to accelerate 
 
 - Flutter 3.22.0 or later
 - Dart 3.4.0 or later
-- iOS 13.0 or later
+- For iOS builds, use iOS 15.0 or later, a Swift 6 toolchain, and Flutter 3.44 or later with Swift Package Manager enabled. The plugin pulls in `WiseTrackLib` via SwiftPM. Remove any direct `WiseTrackLib` CocoaPods dependency when upgrading.
 - Android embedding v2 enabled
 - Android API 21 (Lollipop) or later
 - JDK 17 for Android builds (Android Gradle Plugin 8+, including AGP 9 built-in Kotlin)
@@ -975,8 +975,8 @@ contain the client secret, tokens, device ids or parameter values. In production
 
 ### Version 3.1.0
 
-- iOS uses `WiseTrackLib` 2.6.0 and web the Web SDK 2.4.0: `RevenueCurrency.ETH` now works on every
-  platform. No code change.
+- iOS uses `WiseTrackLib` 2.6.0 and web the Web SDK 2.4.0. No code change.
+- Android: links that open the app or arrive while it runs reach WiseTrack without app code.
 
 ### Version 3.0.0
 
