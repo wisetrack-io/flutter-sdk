@@ -4,6 +4,10 @@
 
 ## 🎯 Version 3.x
 
+**3.2.1** — _Native SDK Updates_
+
+- Updated the WiseTrack SDKs to Android `3.2.1`, iOS `3.0.1`, and Web `2.5.1`.
+
 **3.2.0** — _Sandbox and Production Isolation_
 
 - Updated the WiseTrack SDKs to separate Sandbox and Production tracking data on Android (`3.2.0`), iOS (`3.0.0`), and Web (`2.5.0`). Select the environment with `WTInitialConfig.userEnvironment`.

@@ -102,6 +102,17 @@ class _HomeScreenState extends State<HomeScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 16,
             children: [
+              CustomDropdown<WTUserEnvironment>(
+                title: '🌐 Environment',
+                items: WTUserEnvironment.values,
+                mapper: (environment) => environment.name,
+                hint: 'Select Environment',
+                initialItem: userEnvironment,
+                onChanged: (environment) async {
+                  if (environment == null) return;
+                  setState(() => userEnvironment = environment);
+                },
+              ),
               CustomDropdown<WTLogLevel>(
                 title: '🐞 Log Level',
                 items: WTLogLevel.values,
@@ -398,6 +409,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 startTrackerAutomatically: autoStartTracker,
                 trackingWaitingTime: trackingWaitingTime,
                 logLevel: logLevel,
+                userEnvironment: userEnvironment,
                 webAppVersion: '1.0.0',
               ),
             );

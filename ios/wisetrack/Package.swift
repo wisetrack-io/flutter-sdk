@@ -8,7 +8,7 @@ let package = Package(
     products: [.library(name: "wisetrack", targets: ["wisetrack"])],
     dependencies: [
         .package(name: "FlutterFramework", path: "../FlutterFramework"),
-        .package(url: "https://github.com/wisetrack-io/ios-sdk-spm.git", exact: "3.0.0"),
+        .package(url: "https://github.com/wisetrack-io/ios-sdk-spm.git", exact: "3.0.1"),
     ],
     targets: [
         .target(
